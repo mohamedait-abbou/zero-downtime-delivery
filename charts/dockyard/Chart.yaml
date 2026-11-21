@@ -1,0 +1,6 @@
+apiVersion: v2
+name: dockyard
+description: Local zero-downtime delivery demo (api service)
+type: application
+version: 0.1.0
+appVersion: "0.1.0"

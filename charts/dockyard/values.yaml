@@ -1,0 +1,25 @@
+# The one place where we fill the blanks in the templates.
+name: api
+
+replicaCount: 2
+
+image:
+  repository: ghcr.io/mohamedait-abbou/zero-downtime-delivery/api
+  tag: 0d86f01b65990f9eb9dae7620604c853d741be06
+  pullPolicy: IfNotPresent
+
+service:
+  type: ClusterIP
+  port: 8000
+
+probes:
+  livenessPath: /health
+  readinessPath: /ready
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 256Mi

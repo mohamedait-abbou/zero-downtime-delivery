@@ -33,9 +33,10 @@ HTTPS, deployed by ArgoCD from git. Cost: €0.
 
 - [x] `kind` cluster with ingress port mappings (host 8080 → 30080, 8443 → 30443;
       host 80 was busy with system nginx — see `docs/debug-log.md`)
-- [ ] one Helm chart, values per environment
-- [ ] `/health` → liveness probe, `/ready` → readiness probe
-- [ ] resource requests and limits set
+- [x] one Helm chart (`charts/dockyard`)
+- [ ] values per environment
+- [x] `/health` → liveness probe, `/ready` → readiness probe
+- [x] resource requests and limits set
 - [ ] nginx ingress + `sslip.io` host + `mkcert` local TLS
 - [ ] ArgoCD app pointing at this repo, self-healing enabled
 - [ ] no secrets in git: SOPS + age or a gitignored `.env`

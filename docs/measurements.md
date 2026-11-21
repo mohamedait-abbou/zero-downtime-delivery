@@ -81,3 +81,25 @@ reported the run as `in_progress`. The API is the reliable check here.
 
 Note: `ROADMAP.md` planned host 80/443. Host 80 was occupied by system nginx,
 so we used 8080/8443. The failure and decision are in `docs/debug-log.md`.
+
+## 2026-11-21 — Week 2, Day 07: Helm chart deployed to kind
+
+| Measurement | Value | Command / source |
+| --- | --- | --- |
+| chart | `dockyard-0.1.0` | `helm list -n default` |
+| release | `api`, namespace `default`, revision `1`, status `deployed` | same |
+| image | `ghcr.io/mohamedait-abbou/zero-downtime-delivery/api:0d86f01b65990f9eb9dae7620604c853d741be06` | `kubectl get deployment api -o yaml` |
+| replicas | `2/2` ready | `kubectl get deployment api` |
+| pods | `api-8974d4586-rfct9`, `api-8974d4586-6dvsh`, both `1/1 Running` | `kubectl get pods -l app=api -o wide` |
+| service | `api`, `ClusterIP`, `10.96.61.121:8000` | `kubectl get service api` |
+| endpoints | `10.244.0.5:8000`, `10.244.0.6:8000` | `kubectl get endpoints api` |
+| probes | startup `/health` every 2 s (30 failures), liveness `/health` every 10 s, readiness `/ready` every 5 s | `kubectl describe pod ...` |
+| resources | requests `100m` CPU / `128Mi`, limits `500m` CPU / `256Mi` | `helm template ./charts/dockyard` |
+| config | `APP_VERSION` from ConfigMap `api-config`, value = image SHA | `kubectl describe pod ...` |
+| lint | `0 chart(s) failed` | `helm lint ./charts/dockyard` |
+| traffic through Service | 4 calls to `http://api:8000/work?n=3`: 3 answered by `...rfct9`, 1 by `...6dvsh`, all `version=0d86f01…` | `kubectl exec deploy/api -- python -c ...` |
+| self-heal | deleted `api-8974d4586-6dvsh`; replacement `api-8974d4586-c6p52` was `0/1` at age 9 s, `1/1` and in Endpoints at age 53 s | `kubectl delete pod`, then `kubectl get pods/endpoints` |
+
+Note: with only 4 calls the split was 3/1, not exactly 50/50. A Service balances
+per connection, not by a fixed percentage; the Week 3 canary will set explicit
+traffic weights.
