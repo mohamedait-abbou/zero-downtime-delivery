@@ -31,7 +31,8 @@ see it work.
 **Goal:** the same services run in a local `kind` cluster, reachable over
 HTTPS, deployed by ArgoCD from git. Cost: €0.
 
-- [ ] `kind` cluster with ingress port mappings (80 → 30080, 443 → 30443)
+- [x] `kind` cluster with ingress port mappings (host 8080 → 30080, 8443 → 30443;
+      host 80 was busy with system nginx — see `docs/debug-log.md`)
 - [ ] one Helm chart, values per environment
 - [ ] `/health` → liveness probe, `/ready` → readiness probe
 - [ ] resource requests and limits set

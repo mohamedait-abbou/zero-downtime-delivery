@@ -64,3 +64,20 @@ curl -s https://api.github.com/repos/mohamedait-abbou/zero-downtime-delivery/act
 
 Note: the Actions HTML page briefly showed "0 workflow runs" while the API already
 reported the run as `in_progress`. The API is the reliable check here.
+
+## 2026-11-21 — Week 2, Day 06: empty kind cluster
+
+| Measurement | Value | Command / source |
+| --- | --- | --- |
+| kubectl | `v1.37.2` | `kubectl version --client` |
+| kind | `v0.33.0` (stable, pinned) | `kind version` |
+| helm | `v3.22.1+g6c1a0e` | `helm version --short` |
+| node image | `kindest/node:v1.37.0` | `kind create cluster` output |
+| node | `dockyard-control-plane`, `Ready`, version `v1.37.0` | `kubectl get nodes -o wide` |
+| time to Ready | ~59 s (`NotReady` at 16 s, `Ready` at 59 s) | same command, two runs 35 s apart |
+| context | `kind-dockyard` | `kubectl cluster-info --context kind-dockyard` |
+| host → node ports | `8080 → 30080`, `8443 → 30443` | `docker ps --filter name=dockyard-control-plane` |
+| system pods | all `Running`: coredns ×2, etcd, kube-apiserver, kube-controller-manager, kube-scheduler, kindnet, kube-proxy, local-path-provisioner | `kubectl get pods -A` |
+
+Note: `ROADMAP.md` planned host 80/443. Host 80 was occupied by system nginx,
+so we used 8080/8443. The failure and decision are in `docs/debug-log.md`.
