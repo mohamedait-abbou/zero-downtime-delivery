@@ -77,3 +77,40 @@ number.
 `infra/tls/api.key` was not. Added `*.key` to `.gitignore` before any commit.
 
 Lesson: verify the private key file specifically, not just the certificate.
+
+## 2026-12-09 — ArgoCD install: `applicationsets` CRD rejected, annotation too long
+
+Command (course lesson 09):
+
+```bash
+kubectl apply -n argocd -f https://raw.githubusercontent.com/argoproj/argo-cd/stable/manifests/install.yaml
+```
+
+Error:
+
+```
+The CustomResourceDefinition "applicationsets.argoproj.io" is invalid:
+metadata.annotations: Too long: may not be more than 262144 bytes
+```
+
+Diagnosis: the `applications` and `appprojects` CRDs applied fine; only the
+huge `applicationsets` CRD failed. Client-side `kubectl apply` stores the
+whole manifest in the `kubectl.kubernetes.io/last-applied-configuration`
+annotation, which exceeds the annotation size limit for this CRD.
+
+Fix: extract only the CRD documents from the same manifest and apply them
+server-side (server-side apply does not store that annotation):
+
+```bash
+curl -sL .../install.yaml -o /tmp/opencode/argocd-install.yaml
+# split docs, keep kind: CustomResourceDefinition -> argocd-crds.yaml (3 docs)
+kubectl apply --server-side -f /tmp/opencode/argocd-crds.yaml
+kubectl get crd | grep argo   # applications, applicationsets, appprojects
+```
+
+Result: all 3 CRDs present; the already-created ArgoCD deployments started
+normally (7/7 Running, image `argocd:v3.6.4`).
+
+Lesson: when a manifest is too big for client-side apply annotations, apply
+CRDs server-side. Read which object failed — most of the install had actually
+succeeded.

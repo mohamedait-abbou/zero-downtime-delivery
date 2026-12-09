@@ -34,13 +34,17 @@ HTTPS, deployed by ArgoCD from git. Cost: €0.
 - [x] `kind` cluster with ingress port mappings (host 8080 → 30080, 8443 → 30443;
       host 80 was busy with system nginx — see `docs/debug-log.md`)
 - [x] one Helm chart (`charts/dockyard`)
-- [ ] values per environment
+- [x] values per environment (`charts/dockyard/values-dev.yaml`)
 - [x] `/health` → liveness probe, `/ready` → readiness probe
 - [x] resource requests and limits set
 - [x] nginx ingress + `sslip.io` host + `mkcert` local TLS (use HTTPS on `:8443`;
       host 443 is busy with system nginx)
-- [ ] ArgoCD app pointing at this repo, self-healing enabled
+- [x] ArgoCD app pointing at this repo, self-healing enabled
+      (`infra/argocd/application.yaml`; demos recorded 2026-12-09 in
+      `docs/measurements.md`)
 - [ ] no secrets in git: SOPS + age or a gitignored `.env`
+      (current state: TLS secret created manually per namespace from
+      gitignored local files; automate in Week 4 bootstrap)
 - [ ] Terraform manages the GitHub repo, one secret and branch protection
 
 **Demo:** `git push` a values change. ArgoCD shows OutOfSync → Synced. Pod

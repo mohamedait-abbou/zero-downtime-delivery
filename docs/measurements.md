@@ -136,3 +136,28 @@ honest local limit, not a production setup.
 Lesson repeated: wait for readiness, then diagnose. The first `curl` failing
 right after `docker start` is the ingress controller still starting, not a
 broken config.
+
+## 2026-12-09 — Week 2: ArgoCD GitOps deployed, self-heal + git-push demos
+
+| Measurement | Value | Command |
+| --- | --- | --- |
+| ArgoCD image | `quay.io/argoproj/argocd:v3.6.4` (stable manifest) | `kubectl get deploy argocd-server -o jsonpath=...image` |
+| ArgoCD pods | 7/7 `Running` in `argocd` (controller, repo-server, server, redis, dex, applicationset, notifications) | `kubectl get pods -n argocd` |
+| Application | `dockyard`, source `charts/dockyard` + `values-dev.yaml`, dest namespace `dockyard`, automated `prune+selfHeal` | `infra/argocd/application.yaml`, `kubectl describe application` |
+| First sync | `OutOfSync → Synced`, health `Progressing → Healthy`; operation completed ~63 s after apply, revision `f1b622b…` | application events |
+| Pods after sync | `api-c9c79bb5c-*` ×2 `1/1 Running`, image version `b89e2d60…` | `kubectl get pods -n dockyard`, `curl .../work?n=3` → HTTP 200 |
+| Self-heal demo | `kubectl scale deploy/api --replicas=0` → ArgoCD restored `replicas=2` in ~11 s; new pods `1/1` shortly after, Synced/Healthy | scale + poll `{.spec.replicas}` |
+| Git-push demo | commit `025b022` (`values-dev.yaml` replicas 2→3) pushed → ArgoCD detected within one refresh cycle (~3 min, no webhook), synced, `replicas=3`, Synced/Healthy. Events show `Synced -> OutOfSync -> Synced` at rev `025b022…` | `git push`, poll application + deployment |
+| Revert demo | commit `bd9dcfb` (replicas back to 2) → Synced/Healthy, `replicas=2`, HTTPS 200 | same polling |
+| Old manual release | `helm uninstall api -n default` before first sync (secret `api-tls` in `default` left behind, harmless; new secret created in `dockyard`) | `helm list -A` |
+| CI after ingress push | run `48306454833` (head `b89e2d6…`) **success** | GitHub Actions API |
+
+Honest notes:
+- Detection after `git push` took minutes, not seconds: ArgoCD here has no
+  GitHub webhook, it polls on its refresh cycle. Adding a webhook is a later
+  improvement, not needed for the demo.
+- The image tag in git is still updated by hand (`b89e2d6…`). CI does not yet
+  commit the new SHA back — the known image-update problem (course lesson 09).
+- `api-tls` secret per namespace is created manually from gitignored local
+  mkcert files. No secret is in git; automating this belongs to the Week 4
+  bootstrap script.
