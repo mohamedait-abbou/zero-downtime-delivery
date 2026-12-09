@@ -12,6 +12,11 @@ service:
   type: ClusterIP
   port: 8000
 
+ingress:
+  enabled: true
+  host: api.127.0.0.1.sslip.io
+  tlsSecret: api-tls
+
 probes:
   livenessPath: /health
   readinessPath: /ready

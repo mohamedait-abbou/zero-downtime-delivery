@@ -37,7 +37,8 @@ HTTPS, deployed by ArgoCD from git. Cost: €0.
 - [ ] values per environment
 - [x] `/health` → liveness probe, `/ready` → readiness probe
 - [x] resource requests and limits set
-- [ ] nginx ingress + `sslip.io` host + `mkcert` local TLS
+- [x] nginx ingress + `sslip.io` host + `mkcert` local TLS (use HTTPS on `:8443`;
+      host 443 is busy with system nginx)
 - [ ] ArgoCD app pointing at this repo, self-healing enabled
 - [ ] no secrets in git: SOPS + age or a gitignored `.env`
 - [ ] Terraform manages the GitHub repo, one secret and branch protection

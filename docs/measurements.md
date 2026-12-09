@@ -103,3 +103,36 @@ so we used 8080/8443. The failure and decision are in `docs/debug-log.md`.
 Note: with only 4 calls the split was 3/1, not exactly 50/50. A Service balances
 per connection, not by a fixed percentage; the Week 3 canary will set explicit
 traffic weights.
+
+## 2026-11-23 — Week 2, Day 09: ingress + local TLS
+
+| Measurement | Value | Command / source |
+| --- | --- | --- |
+| kind container | stopped (`Exited (137)`) after PC restart; restarted with `docker start dockyard-control-plane` | `docker ps -a`, then `kubectl get nodes` |
+| node after restart | `Ready` in ~20 s; api pods `0/1` briefly then `1/1` | `kubectl get nodes`, `kubectl get pods -l app=api` |
+| ingress controller | `ingress-nginx-controller`, `1/1 Running` | `kubectl get pods -n ingress-nginx` |
+| controller node ports | patched from `31500/32105` to `30080/30443` | `kubectl get svc -n ingress-nginx ingress-nginx-controller` |
+| ingress | `api`, class `nginx`, host `api.127.0.0.1.sslip.io`, ports `80,443` | `kubectl get ingress api` |
+| TLS secret | `api-tls`, type `kubernetes.io/tls`, created from local mkcert files | `kubectl get secret api-tls` |
+| cert files | `infra/tls/api.pem`, `infra/tls/api.key`, both gitignored | `git check-ignore -v` |
+| HTTPS result | `HTTP 200`, body `{"processed":3,"host":"api-8974d4586-c6p52","version":"0d86f01…"}` | `curl --cacert "$(mkcert -CAROOT)/rootCA.pem" https://api.127.0.0.1.sslip.io:8443/work?n=3` |
+| HTTP result | `HTTP 308 Permanent Redirect` to HTTPS | `curl -I http://api.127.0.0.1.sslip.io:8080/health` |
+
+Note: the automatic HTTP redirect targets port 443, which is occupied by system
+nginx on this machine. Use the HTTPS URL with `:8443` directly. This is another
+honest local limit, not a production setup.
+
+## 2026-12-09 — cold restart verified, Day 09 checkpoint committed
+
+| Measurement | Value | Command |
+| --- | --- | --- |
+| kind container | `Exited (137)` again after PC off; `docker start dockyard-control-plane` | `docker ps -a` |
+| node | `Ready`, `v1.37.0` | `kubectl get nodes` |
+| api pods | `1/1 Running` ×2 after restart | `kubectl get pods -n default` |
+| ingress readiness lag | `connection refused` on `/healthz` for ~25 s after start, then ready | `kubectl describe pod` events, repeated `curl` |
+| HTTPS result | `HTTP 200`, `{"processed":3,"host":"api-8974d4586-rfct9",...}` | `curl --cacert "$(mkcert -CAROOT)/rootCA.pem" https://api.127.0.0.1.sslip.io:8443/work?n=3` |
+| helm | release `api` revision 2 `deployed`, `helm lint` 0 failed | `helm list -A`, `helm lint ./charts/dockyard` |
+
+Lesson repeated: wait for readiness, then diagnose. The first `curl` failing
+right after `docker start` is the ingress controller still starting, not a
+broken config.

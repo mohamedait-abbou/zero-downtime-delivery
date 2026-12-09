@@ -48,3 +48,32 @@ The official `.../dl/latest/kind-linux-amd64` URL returned
 `v0.33.0` from the GitHub releases page, then verified with `kind version`.
 
 Lesson: "latest" can mean alpha. Pin an explicit version for an explainable setup.
+
+## 2026-11-23 — kind container stopped when the PC stopped
+
+After a PC restart, `kubectl` returned `connection refused` and
+`docker ps -a` showed `dockyard-control-plane` as `Exited (137)`.
+
+Fix: `docker start dockyard-control-plane`. Node became `Ready` in ~20 s;
+api pods restarted, failed startup probes briefly, then became `1/1`.
+
+Lesson: this is a stated limit of a local cluster. Git survives; the container
+does not run when the PC is off.
+
+## 2026-11-23 — ingress controller node ports did not match the tunnel
+
+After applying the official kind manifest, the controller Service used node
+ports `31500/32105`, but `infra/kind/cluster.yaml` maps host `8080/8443` to
+node ports `30080/30443`. Requests were reset.
+
+Fix: patch the Service to use `nodePort: 30080` and `nodePort: 30443`.
+
+Lesson: a port map is a tunnel between two doors. Both ends must use the same
+number.
+
+## 2026-11-23 — `.key` was not gitignored
+
+`infra/tls/api.pem` was ignored by `*.pem`, but the private key
+`infra/tls/api.key` was not. Added `*.key` to `.gitignore` before any commit.
+
+Lesson: verify the private key file specifically, not just the certificate.
