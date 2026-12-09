@@ -1,6 +1,6 @@
 # Dev environment overrides, applied by ArgoCD on top of values.yaml.
 # Base values.yaml stays environment-neutral; this file is what differs here.
-replicaCount: 2
+replicaCount: 3
 
 ingress:
   enabled: true
