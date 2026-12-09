@@ -1,0 +1,25 @@
+# ArgoCD Application: git is the desired state, cluster must match it.
+# Apply with: kubectl apply -f infra/argocd/application.yaml
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: dockyard
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/mohamedait-abbou/zero-downtime-delivery.git
+    targetRevision: main
+    path: charts/dockyard
+    helm:
+      valueFiles:
+        - values-dev.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: dockyard
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

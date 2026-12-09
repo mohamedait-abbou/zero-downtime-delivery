@@ -1,0 +1,10 @@
+# Dev environment overrides, applied by ArgoCD on top of values.yaml.
+# Base values.yaml stays environment-neutral; this file is what differs here.
+replicaCount: 2
+
+ingress:
+  enabled: true
+  host: api.127.0.0.1.sslip.io
+  # Secret is created manually in the cluster from local mkcert files.
+  # It is never committed to git (see infra/tls/, gitignored).
+  tlsSecret: api-tls
