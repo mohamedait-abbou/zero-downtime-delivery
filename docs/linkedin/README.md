@@ -7,10 +7,14 @@ before you have the screenshots, because the images are half the post.
 
 | File | When | Language |
 |---|---|---|
+| `05-week2-gitops.md` | **now** (Week 2 done) — take screenshots first | English + French |
 | `01-launch-en.md` | after week 3 (canary + rollback demo works) | English |
 | `02-launch-fr.md` | same day or the day after | French |
 | `03-what-broke.md` | 1–2 weeks later | English |
 | `04-carousel.md` | 2–3 weeks later | English |
+
+Warning: `01`/`02`/`04` assume canary, Prometheus, Trivy, cosign and Terraform.
+Those are **not built yet**. Do not publish them before Week 3/4 really ran.
 
 ## The honesty rule
 
