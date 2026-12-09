@@ -1,6 +1,7 @@
 # My course — understand Dockyard from zero
 
-Started: 2026-12-09. Language: simple English. Style: tiny steps alternating
+Started: 2026-12-09. Lesson files: `docs/learn/` (00–13, professor guide in order).
+Language: simple English. Style: tiny steps alternating
 (explain → look at real file → try/run → break it → explain back).
 One module ≈ one 30-min session. Tick only after I can explain it myself.
 
